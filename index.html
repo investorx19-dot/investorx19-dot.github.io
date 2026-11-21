@@ -904,7 +904,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function carregarMuralDaComunidade() {
     try {
       const muralRef = collection(db, "grandes_acertos");
-      const q = query(muralRef, orderBy("dataPremio", "desc"), limit(20));
+      const q = query(muralRef, orderBy("dataPremio", "desc"), limit(10));
       const snapshot = await getDocs(q);
       
       const containerMural = document.getElementById("muralComunidadeMark6");
