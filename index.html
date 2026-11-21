@@ -747,14 +747,60 @@
     </div>
 
     <div class="planos-container">
-      <!-- Seus cards de planos continuam iguais aqui -->
-      <div class="plano-card plano-basico">
-        <div class="plano-titulo">🟢 Plano Básico</div>
-        <div class="plano-preco" id="precoBasicoPlano">R$ 19,90</div>
-        <!-- ... resto dos planos ... -->
-      </div>
-      <!-- intermediário e premium ... -->
+  <!-- Plano Básico -->
+  <div class="plano-card plano-basico">
+    <div class="plano-titulo">🟢 Plano Básico</div>
+    <div class="plano-preco" id="precoBasicoPlano">R$ 19,90</div>
+    <div class="plano-periodos">
+      <label><input type="radio" name="periodoBasico" value="mensal" checked> Mensal <span>R$ 19,90</span></label>
+      <label><input type="radio" name="periodoBasico" value="semestral"> Semestral <span>R$ 101,49</span> <small class="selo-desconto">-15%</small></label>
+      <label><input type="radio" name="periodoBasico" value="anual"> Anual <span>R$ 179,10</span> <small class="selo-desconto">-25%</small></label>
     </div>
+    <ul class="plano-lista">
+      <li>até 6 dezenas</li>
+      <li>sem bolão</li>
+      <li>até 10 jogos por dia</li>
+    </ul>
+    <p class="plano-descricao">Você pode gerar até 10 jogos por dia de 6 dezenas e não inclui bolão.</p>
+    <button id="btnBasicoPlano" type="button" class="btn-plano">Assinar Básico • R$ 19,90</button>
+  </div>
+
+  <!-- Plano Intermediário -->
+  <div class="plano-card plano-intermediario">
+    <div class="plano-titulo">🔵 Plano Intermediário</div>
+    <div class="plano-preco" id="precoIntermediarioPlano">R$ 39,90</div>
+    <div class="plano-periodos">
+      <label><input type="radio" name="periodoIntermediario" value="mensal" checked> Mensal <span>R$ 39,90</span></label>
+      <label><input type="radio" name="periodoIntermediario" value="semestral"> Semestral <span>R$ 203,49</span> <small class="selo-desconto">-15%</small></label>
+      <label><input type="radio" name="periodoIntermediario" value="anual"> Anual <span>R$ 359,10</span> <small class="selo-desconto">-25%</small></label>
+    </div>
+    <ul class="plano-lista">
+      <li>até 10 dezenas</li>
+      <li>bolão até 10 cotas</li>
+      <li>até 30 jogos por dia</li>
+    </ul>
+    <p class="plano-descricao">Você pode gerar até 30 jogos por dia de até 10 dezenas e pode gerar bolão de até 10 cotas.</p>
+    <button id="btnIntermediarioPlano" type="button" class="btn-plano">Assinar Intermediário • R$ 39,90</button>
+  </div>
+
+  <!-- Plano Premium -->
+  <div class="plano-card plano-premium">
+    <div class="plano-titulo">🟣 Plano Premium</div>
+    <div class="plano-preco" id="precoPremiumPlano">R$ 79,90</div>
+    <div class="plano-periodos">
+      <label><input type="radio" name="periodoPremium" value="mensal" checked> Mensal <span>R$ 79,90</span></label>
+      <label><input type="radio" name="periodoPremium" value="semestral"> Semestral <span>R$ 407,49</span> <small class="selo-desconto">-15%</small></label>
+      <label><input type="radio" name="periodoPremium" value="anual"> Anual <span>R$ 719,10</span> <small class="selo-desconto">-25%</small></label>
+    </div>
+    <ul class="plano-lista">
+      <li>até 15 dezenas</li>
+      <li>bolão ilimitado</li>
+      <li>jogos ilimitados</li>
+    </ul>
+    <p class="plano-descricao">Você pode gerar jogos ilimitados de até 15 dezenas e pode gerar bolões ilimitados.</p>
+    <button id="btnPremiumPlano" type="button" class="btn-plano">Assinar Premium • R$ 79,90</button>
+  </div>
+</div>
 
     <div class="bloco-assinaturas" style="margin-top: -30px; position: relative; z-index: 5;">
       <h3>Renovar assinatura</h3>
