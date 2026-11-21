@@ -1870,8 +1870,10 @@ function atualizarCardPlano(plano, nomeRadio, idPreco, idBotao, nomePlano) {
   const periodo = periodoSelecionado(nomeRadio);
   const valor = precosPlanos[plano][periodo];
 
-  document.getElementById(idPreco).textContent = valor;
-  document.getElementById(idBotao).textContent = "Assinar " + nomePlano + " • " + valor;
+  const elPreco = document.getElementById(idPreco);
+  const elBotao = document.getElementById(idBotao);
+  if (elPreco) elPreco.textContent = valor;
+  if (elBotao) elBotao.textContent = "Assinar " + nomePlano + " • " + valor;
 }
 
 document.querySelectorAll('input[name="periodoBasico"]').forEach(function(input) {
@@ -1891,30 +1893,44 @@ document.querySelectorAll('input[name="periodoPremium"]').forEach(function(input
     atualizarCardPlano("premium", "periodoPremium", "precoPremiumPlano", "btnPremiumPlano", "Premium");
   });
 });
-btnBasicoPlano.addEventListener("click", function() {
-  pagarPlano("basico", periodoSelecionado("periodoBasico"));
-});
 
-btnIntermediarioPlano.addEventListener("click", function() {
-  pagarPlano("intermediario", periodoSelecionado("periodoIntermediario"));
-});
+// Protege os botões de plano
+if (btnBasicoPlano) {
+  btnBasicoPlano.addEventListener("click", function() {
+    pagarPlano("basico", periodoSelecionado("periodoBasico"));
+  });
+}
 
-btnPremiumPlano.addEventListener("click", function() {
-  pagarPlano("premium", periodoSelecionado("periodoPremium"));
-});
+if (btnIntermediarioPlano) {
+  btnIntermediarioPlano.addEventListener("click", function() {
+    pagarPlano("intermediario", periodoSelecionado("periodoIntermediario"));
+  });
+}
 
-btnBasico.addEventListener("click", function() {
-  pagarPlano("basico");
-});
+if (btnPremiumPlano) {
+  btnPremiumPlano.addEventListener("click", function() {
+    pagarPlano("premium", periodoSelecionado("periodoPremium"));
+  });
+}
 
-btnIntermediario.addEventListener("click", function() {
-  pagarPlano("intermediario");
-});
+if (btnBasico) {
+  btnBasico.addEventListener("click", function() {
+    pagarPlano("basico");
+  });
+}
 
-btnPremium.addEventListener("click", function() {
-  pagarPlano("premium");
-  carregarUsuario();
-});
+if (btnIntermediario) {
+  btnIntermediario.addEventListener("click", function() {
+    pagarPlano("intermediario");
+  });
+}
+
+if (btnPremium) {
+  btnPremium.addEventListener("click", function() {
+    pagarPlano("premium");
+    carregarUsuario();
+  });
+}
 // Funções auxiliares para identificar os padrões matemáticos
 function ehFibonacci(num) {
   const seqFib = [1, 2, 3, 5, 8, 13, 21, 34, 55];
