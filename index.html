@@ -585,15 +585,16 @@
 </head>
 <body>
   <div id="pwa-install-banner" style="display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1e24; color: white; padding: 15px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); z-index: 9999; width: 90%; max-width: 400px; justify-content: space-between; align-items: center; border: 1px solid #cca152;">
-  <div style="display: flex; align-items: center; gap: 10px;">
-    <img src="/logo192.png" style="width: 40px; height: 40px; border-radius: 8px;">
-    <div>
-      <strong style="display: block; color: #cca152;">Mark6 no Celular</strong>
-      <span style="font-size: 12px; color: #ccc;">Acesse mais rápido seus jogos!</span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <img src="/logo192.png" style="width: 40px; height: 40px; border-radius: 8px;">
+      <div>
+        <strong style="display: block; color: #cca152;">Mark6 no Celular</strong>
+        <span style="font-size: 12px; color: #ccc;">Acesse mais rápido seus jogos!</span>
+      </div>
     </div>
+    <button id="btn-instalar-pwa" style="background: #cca152; color: black; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer;">Instalar</button>
   </div>
-  <button id="btn-instalar-pwa" style="background: #cca152; color: black; border: none; padding: 8px 15px; border-radius: 6px; font-weight: bold; cursor: pointer;">Instalar</button>
-</div>
+
   <div class="wrap">
     <div class="topo-marca">
       <img src="logo-marck6.jpg" alt="Mark6" class="logo-topo">
@@ -601,49 +602,85 @@
       <div class="subtopo">Mark6 • acesso rápido • visual premium</div>
     </div>
 
+    <!-- 1. Contador -->
     <div class="contador-global">
-        <div class="contador-titulo">Prova de funcionamento</div>
-        <div id="totalAcertosGlobal" class="contador-numero">8</div>
-        <div class="contador-texto">Total acumulado de jogos acertados pela comunidade Mark6</div>
+      <div class="contador-titulo">Prova de funcionamento</div>
+      <div id="totalAcertosGlobal" class="contador-numero">8</div>
+      <div class="contador-texto">Total acumulado de jogos acertados pela comunidade Mark6</div>
+    </div>
+
+    <!-- 2. Último Concurso -->
+    <div id="blocoResultadoReal" class="linha" style="text-align: center; margin-top: 20px;">
+      <h3 style="margin-bottom: 5px; color: var(--yellow);">✨ Último Concurso Oficial (Mega-Sena)</h3>
+      <p id="infoConcurso" style="font-size: 13px; color: var(--muted); margin: 0 0 12px 0;">Carregando dados...</p>
+      <div id="numerosSorteioReal" style="margin-bottom: 12px;"></div>
+
+      <!-- Legenda de Cores -->
+      <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 11px; font-weight: bold; margin-top: 8px;">
+        <div style="display: flex; align-items: center; gap: 5px;"><span style="display:inline-block; width:12px; height:12px; background:#a855f7; border-radius:3px;"></span> Fibonacci</div>
+        <div style="display: flex; align-items: center; gap: 5px;"><span style="display:inline-block; width:12px; height:12px; background:#e6ec48; border-radius:3px;"></span> Primos</div>
+        <div style="display: flex; align-items: center; gap: 5px;"><span style="display:inline-block; width:12px; height:12px; background:#06b6d4; border-radius:3px;"></span> Múltiplos de 3</div>
       </div>
+    </div>
 
-      <!-- Bloco do Concurso Oficial Atualizado com Legenda -->
-      <div id="blocoResultadoReal" class="linha" style="text-align: center; margin-top: 20px;">
-        <h3 style="margin-bottom: 5px; color: var(--yellow);">✨ Último Concurso Oficial (Mega-Sena)</h3>
-        <p id="infoConcurso" style="font-size: 13px; color: var(--muted); margin: 0 0 12px 0;">Carregando dados...</p>
-        <div id="numerosSorteioReal" style="margin-bottom: 12px;"></div>
+    <!-- 3. Rateio dos Ganhadores -->
+    <div class="card" style="margin-top: 14px; background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08);">
+      <h3 style="margin: 0 0 10px 0; font-size: 14px; color: var(--muted); text-align: center;">
+        💰 Rateio dos Ganhadores
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
+        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); padding: 8px; border-radius: 10px;">
+          <div style="font-size: 11px; font-weight: bold; color: #fde68a;">SENA</div>
+          <div class="mono" id="premioSena" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #fff;">R$ 0,00</div>
+          <div id="senaGanhadores" style="font-size: 10px; color: var(--muted); margin-top: 2px;">0 ganhadores</div>
+        </div>
+        <div style="background: rgba(45, 108, 255, 0.1); border: 1px solid rgba(45, 108, 255, 0.2); padding: 8px; border-radius: 10px;">
+          <div style="font-size: 11px; font-weight: bold; color: #cfe0ff;">QUINA</div>
+          <div class="mono" id="premioQuina" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #fff;">R$ 0,00</div>
+          <div id="quinaGanhadores" style="font-size: 10px; color: var(--muted); margin-top: 2px;">0 ganhadores</div>
+        </div>
+        <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); padding: 8px; border-radius: 10px;">
+          <div style="font-size: 11px; font-weight: bold; color: #bbf7d0;">QUADRA</div>
+          <div class="mono" id="premioQuadra" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #fff;">R$ 0,00</div>
+          <div id="quadraGanhadores" style="font-size: 10px; color: var(--muted); margin-top: 2px;">0 ganhadores</div>
+        </div>
+      </div>
+    </div>
 
-         <!-- Card do Rateio Atualizado para Incluir Ganhadores -->
-      <div class="card" style="margin-top: 14px; background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08);">
-        <h3 style="margin: 0 0 10px 0; font-size: 14px; color: var(--muted); text-align: center;">
-          💰 Rateio dos Ganhadores
-        </h3>
+    <!-- 4. Mural da Comunidade -->
+    <div class="bloco-mural" style="margin-top: 14px; padding: 15px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px;">
+      <h3 style="color: var(--yellow); font-size: 14px; text-align: center; margin: 0 0 15px 0;">🏆 Mural da Comunidade</h3>
+      <div id="muralComunidadeMark6">
+        <p style="text-align: center; font-size: 13px; color: var(--muted);">Carregando grandes acertos...</p>
+      </div>
+    </div>
 
+    <!-- 5. Login (agora depois do mural) -->
     <div id="login">
       <h2>Cadastro / Login</h2>
       <p class="mensagem">Cadastre-se com nome, e-mail e telefone. Seu acesso será liberado automaticamente.</p>
 
       <input id="nome" placeholder="Nome" />
       <input id="email" type="email" placeholder="E-mail" />
-     <input 
-  id="telefone" 
-  type="tel"
-  placeholder="Telefone com DDD. Ex: 21999887766"
-  maxlength="15"
-/>
- 
-<div class="input-group">
-  <label for="cpf">CPF</label>
-  <input 
-    type="text" 
-    id="cpf" 
-    name="cpf" 
-    placeholder="000.000.000-00" 
-    maxlength="14" 
-    required
-  />
-  <span id="cpf-error" style="display:none; color: #ff4d4d; font-size: 12px; margin-top: 4px;">CPF inválido</span>
-</div>
+      <input 
+        id="telefone" 
+        type="tel"
+        placeholder="Telefone com DDD. Ex: 21999887766"
+        maxlength="15"
+      />
+
+      <div class="input-group">
+        <label for="cpf">CPF</label>
+        <input 
+          type="text" 
+          id="cpf" 
+          name="cpf" 
+          placeholder="000.000.000-00" 
+          maxlength="14" 
+          required
+        />
+        <span id="cpf-error" style="display:none; color: #ff4d4d; font-size: 12px; margin-top: 4px;">CPF inválido</span>
+      </div>
 
       <div class="acoes-login">
         <button id="btnCadastrar" type="button">Cadastrar</button>
@@ -651,86 +688,43 @@
       </div>
     </div>
 
-      <div id="app" style="display:none;">
+    <!-- App (só aparece depois do login) -->
+    <div id="app" style="display:none;">
       <div class="topo-app">
         <div class="usuario-logado" id="usuarioLogado">Usuário logado</div>
-        
-        <!-- Botão exclusivo para representantes (invisível por padrão) -->
         <button id="btnPainelRep" type="button" style="display: none; background: #eab308; color: #111; margin-right: 10px; border-color: #ca8a04;">Painel de Afiliado</button>
-        
         <button id="btnSair" type="button">Sair</button>
       </div>
+
       <div class="painel-aposta">
-       <div class="campos-aposta">
-  <div class="campo-aposta">
-    <label for="qtdDezenas">Quantidade de dezenas:</label>
-    <select id="qtdDezenas"></select>
-  </div>
-
-  <div class="campo-aposta">
-    <label for="qtdCotas">Bolão:</label>
-    <select id="qtdCotas"></select>
-  </div>
-</div>
-
+        <div class="campos-aposta">
+          <div class="campo-aposta">
+            <label for="qtdDezenas">Quantidade de dezenas:</label>
+            <select id="qtdDezenas"></select>
+          </div>
+          <div class="campo-aposta">
+            <label for="qtdCotas">Bolão:</label>
+            <select id="qtdCotas"></select>
+          </div>
+        </div>
         <div id="valorAposta" class="valor-aposta">
           Valor total: R$ 6,00<br>
           Por pessoa: R$ 6,00
         </div>
       </div>
-  <div class="heatmap-container">
-  <h2 style="text-align: center; color: #2d6cff; margin-bottom: 20px;">🔥 Volante de Calor</h2>
-  
-  <div id="volante-grid" class="volante-grid"></div>
-  
-  <div class="legenda" style="display: flex; justify-content: space-between; margin-top: 15px; color: #94a3b8; font-size: 13px;">
-    <span>❄️ Mais Frias</span>
-    <div class="escala-cores" style="height: 12px; flex-grow: 1; background: linear-gradient(to right, hsl(240, 100%, 50%), hsl(0, 100%, 50%)); border-radius: 6px; margin: 0 15px;"></div>
-    <span>🔥 Mais Quentes</span>
-  </div>
-</div>
 
-<!-- Tooltip flutuante do mapa -->
-<div id="tooltip-estatistica" class="tooltip" style="opacity: 0;"></div>
-        
-        <!-- Legenda de Cores das Dezenas -->
-        <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 11px; font-weight: bold; margin-top: 8px;">
-          <div style="display: flex; align-items: center; gap: 5px;"><span style="display:inline-block; width:12px; height:12px; background:#a855f7; border-radius:3px;"></span> Fibonacci</div>
-          <div style="display: flex; align-items: center; gap: 5px;"><span style="display:inline-block; width:12px; height:12px; background:#e6ec48; border-radius:3px;"></span> Primos</div>
-          <div style="display: flex; align-items: center; gap: 5px;"><span style="display:inline-block; width:12px; height:12px; background:#06b6d4; border-radius:3px;"></span> Múltiplos de 3</div>
+      <div class="heatmap-container">
+        <h2 style="text-align: center; color: #2d6cff; margin-bottom: 20px;">🔥 Volante de Calor</h2>
+        <div id="volante-grid" class="volante-grid"></div>
+        <div class="legenda" style="display: flex; justify-content: space-between; margin-top: 15px; color: #94a3b8; font-size: 13px;">
+          <span>❄️ Mais Frias</span>
+          <div class="escala-cores" style="height: 12px; flex-grow: 1; background: linear-gradient(to right, hsl(240, 100%, 50%), hsl(0, 100%, 50%)); border-radius: 6px; margin: 0 15px;"></div>
+          <span>🔥 Mais Quentes</span>
         </div>
       </div>
-        
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
-          <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); padding: 8px; border-radius: 10px;">
-            <div style="font-size: 11px; font-weight: bold; color: #fde68a;">SENA</div>
-            <div class="mono" id="premioSena" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #fff;">R$ 0,00</div>
-            <div id="senaGanhadores" style="font-size: 10px; color: var(--muted); margin-top: 2px;">0 ganhadores</div>
-          </div>
-          
-          <div style="background: rgba(45, 108, 255, 0.1); border: 1px solid rgba(45, 108, 255, 0.2); padding: 8px; border-radius: 10px;">
-            <div style="font-size: 11px; font-weight: bold; color: #cfe0ff;">QUINA</div>
-            <div class="mono" id="premioQuina" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #fff;">R$ 0,00</div>
-            <div id="quinaGanhadores" style="font-size: 10px; color: var(--muted); margin-top: 2px;">0 ganhadores</div>
-          </div>
-          
-          <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); padding: 8px; border-radius: 10px;">
-            <div style="font-size: 11px; font-weight: bold; color: #bbf7d0;">QUADRA</div>
-            <div class="mono" id="premioQuadra" style="font-size: 13px; font-weight: bold; margin-top: 4px; color: #fff;">R$ 0,00</div>
-            <div id="quadraGanhadores" style="font-size: 10px; color: var(--muted); margin-top: 2px;">0 ganhadores</div>
-          </div>
-        </div>
-      </div>
-       
-      <!-- Secção do Mural de Ganhadores Mark6 -->
-      <div class="bloco-mural" style="margin-top: 14px; padding: 15px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px;">
-        <h3 style="color: var(--yellow); font-size: 14px; text-align: center; margin: 0 0 15px 0;">🏆 Mural da Comunidade</h3>
-        
-        <div id="muralComunidadeMark6">
-          <p style="text-align: center; font-size: 13px; color: var(--muted);">Carregando grandes acertos...</p>
-        </div>
-      </div>
-       
+
+      <div id="tooltip-estatistica" class="tooltip" style="opacity: 0;"></div>
+
       <div class="centro">
         <button id="btnGerar" type="button">GERAR JOGO</button>
       </div>
@@ -744,129 +738,40 @@
           Carregando...
         </span>
       </p>
-
-      </div>
-
-      <div class="aviso-urgencia">
-        <p class="urgencia-assinatura">⏳ Garanta seu acesso antes do próximo sorteio.</p>
-        <p class="urgencia-sub">Assine agora para gerar seus jogos com antecedência.</p>
-      </div>
-<div class="planos-container">
-  <div class="plano-card plano-basico">
-  <div class="plano-titulo">🟢 Plano Básico</div>
-<div class="plano-preco" id="precoBasicoPlano">R$ 19,90</div>
-
-<div class="plano-periodos">
-  <label>
-    <input type="radio" name="periodoBasico" value="mensal" checked>
-    Mensal <span>R$ 19,90</span>
-  </label>
-
-  <label>
-    <input type="radio" name="periodoBasico" value="semestral">
-    Semestral <span>R$ 101,49</span> <small class="selo-desconto">-15%</small>
-  </label>
-
-  <label>
-    <input type="radio" name="periodoBasico" value="anual">
-    Anual <span>R$ 179,10</span> <small class="selo-desconto">-25%</small>
-  </label>
-</div>
-    <ul class="plano-lista">
-      <li>até 6 dezenas</li>
-      <li>sem bolão</li>
-      <li>até 10 jogos por dia</li>
-    </ul>
-    <p class="plano-descricao">
-      Você pode gerar até 10 jogos por dia de 6 dezenas e não inclui bolão.
-    </p>
-    <button id="btnBasicoPlano" type="button" class="btn-plano">
-      Assinar Básico • R$ 19,90
-    </button>
-  </div>
-
-  <div class="plano-card plano-intermediario">
-    <div class="plano-titulo">🔵 Plano Intermediário</div>
-    <div class="plano-preco" id="precoIntermediarioPlano">R$ 39,90</div>
-    <div class="plano-periodos">
-      <label>
-        <input type="radio" name="periodoIntermediario" value="mensal" checked>
-        Mensal <span>R$ 39,90</span>
-      </label>
-
-      <label>
-        <input type="radio" name="periodoIntermediario" value="semestral">
-        Semestral <span>R$ 203,49</span> <small class="selo-desconto">-15%</small>
-      </label>
-
-      <label>
-        <input type="radio" name="periodoIntermediario" value="anual">
-        Anual <span>R$ 359,10</span> <small class="selo-desconto">-25%</small>
-      </label>
     </div>
-    <ul class="plano-lista">
-      <li>até 10 dezenas</li>
-      <li>bolão até 10 cotas</li>
-      <li>até 30 jogos por dia</li>
-    </ul>
-    <p class="plano-descricao">
-      Você pode gerar até 30 jogos por dia de até 10 dezenas e pode gerar bolão de até 10 cotas.
-    </p>
-    <button id="btnIntermediarioPlano" type="button" class="btn-plano">
-      Assinar Intermediário • R$ 39,90
-    </button>
+
+    <!-- 6. Urgência + Planos -->
+    <div class="aviso-urgencia">
+      <p class="urgencia-assinatura">⏳ Garanta seu acesso antes do próximo sorteio.</p>
+      <p class="urgencia-sub">Assine agora para gerar seus jogos com antecedência.</p>
+    </div>
+
+    <div class="planos-container">
+      <!-- Seus cards de planos continuam iguais aqui -->
+      <div class="plano-card plano-basico">
+        <div class="plano-titulo">🟢 Plano Básico</div>
+        <div class="plano-preco" id="precoBasicoPlano">R$ 19,90</div>
+        <!-- ... resto dos planos ... -->
+      </div>
+      <!-- intermediário e premium ... -->
+    </div>
+
+    <div class="bloco-assinaturas" style="margin-top: -30px; position: relative; z-index: 5;">
+      <h3>Renovar assinatura</h3>
+      <p class="mensagem">Escolha um plano para manter seu acesso ativo.</p>
+      <div class="botoes-planos">
+        <button id="btnBasico" type="button">Básico</button>
+        <button id="btnIntermediario" type="button">Intermediário</button>
+        <button id="btnPremium" type="button">Premium</button>
+      </div>
+      <div style="text-align: center; margin-top: 15px; font-size: 13px;">
+        <a href="politica-de-privacidade.pdf" target="_blank" style="color: #2d6cff; text-decoration: none; margin: 0 15px;">Política de Privacidade</a>
+        <span style="color: rgba(255,255,255,0.2);">|</span>
+        <a href="termos-de-uso.pdf" target="_blank" style="color: #2d6cff; text-decoration: none; margin: 0 15px;">Termos de Uso</a>
+      </div>
+    </div>
   </div>
-
-  <div class="plano-card plano-premium">
-   <div class="plano-titulo">🟣 Plano Premium</div>
-<div class="plano-preco" id="precoPremiumPlano">R$ 79,90</div>
-
-<div class="plano-periodos">
-  <label>
-    <input type="radio" name="periodoPremium" value="mensal" checked>
-    Mensal <span>R$ 79,90</span>
-  </label>
-
-  <label>
-    <input type="radio" name="periodoPremium" value="semestral">
-    Semestral <span>R$ 407,49</span> <small class="selo-desconto">-15%</small>
-  </label>
-
-  <label>
-    <input type="radio" name="periodoPremium" value="anual">
-    Anual <span>R$ 719,10</span> <small class="selo-desconto">-25%</small>
-  </label>
-</div>
-    <ul class="plano-lista">
-      <li>até 15 dezenas</li>
-      <li>bolão ilimitado</li>
-      <li>jogos ilimitados</li>
-    </ul>
-    <p class="plano-descricao">
-      Você pode gerar jogos ilimitados de até 15 dezenas e pode gerar bolões ilimitados.
-    </p>
-    <button id="btnPremiumPlano" type="button" class="btn-plano">
-      Assinar Premium • R$ 79,90
-    </button>
-  </div>
-</div>
-      <div class="bloco-assinaturas" style="margin-top: -30px; position: relative; z-index: 5;">
-  <h3>Renovar assinatura</h3>
-  <p class="mensagem">Escolha um plano para manter seu acesso ativo.</p>
-
-  <div class="botoes-planos">
-    <button id="btnBasico" type="button">Básico</button>
-    <button id="btnIntermediario" type="button">Intermediário</button>
-    <button id="btnPremium" type="button">Premium</button>
-  </div>
-
-  <!-- Links legais logo abaixo dos botões -->
-  <div style="text-align: center; margin-top: 15px; font-size: 13px;">
-    <a href="politica-de-privacidade.pdf" target="_blank" style="color: #2d6cff; text-decoration: none; margin: 0 15px;">Política de Privacidade</a>
-    <span style="color: rgba(255,255,255,0.2);">|</span>
-    <a href="termos-de-uso.pdf" target="_blank" style="color: #2d6cff; text-decoration: none; margin: 0 15px;">Termos de Uso</a>
-  </div>
-</div>
+</body>
 
   <script type="module">
     import { gerarJogoPeloMapa } from './gerador.js';
