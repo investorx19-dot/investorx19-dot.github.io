@@ -989,43 +989,57 @@
     }
     
     document.getElementById('btnSalvarManual').addEventListener('click', async () => {
-    const concurso = document.getElementById('manualConcurso').value;
-    const data = document.getElementById('manualData').value;
-    const sena = document.getElementById('manualSena').value;
-    const quina = document.getElementById('manualQuina').value;
-    const quadra = document.getElementById('manualQuadra').value;
-    const dezenasStr = document.getElementById('manualDezenas').value;
+  const concurso = document.getElementById('manualConcurso').value.trim();
+  const data = document.getElementById('manualData').value;
+  const sena = document.getElementById('manualSena').value.trim();
+  const quina = document.getElementById('manualQuina').value.trim();
+  const quadra = document.getElementById('manualQuadra').value.trim();
+  const dezenasStr = document.getElementById('manualDezenas').value;
 
-    // Converte a string de dezenas em um array de números formatados com 2 dígitos
-    const dezenas = dezenasStr
-        .split(/[\s,]+/)
-        .map(d => d.trim())
-        .filter(d => d.length > 0)
-        .map(d => d.padStart(2, '0'));
+  const dezenas = dezenasStr
+    .split(/[\s,]+/)
+    .map(d => d.trim())
+    .filter(d => d.length > 0)
+    .map(d => parseInt(d, 10))
+    .filter(n => !isNaN(n) && n >= 1 && n <= 60);
 
-    if (!concurso || dezenas.length !== 6) {
-        alert('Por favor, informe o número do concurso e exatamente 6 dezenas.');
-        return;
+  if (!concurso || dezenas.length !== 6) {
+    alert('Informe o número do concurso e exatamente 6 dezenas válidas (1 a 60).');
+    return;
+  }
+
+  try {
+    // Preenche os campos de Resultado Oficial na tela
+    setInputsFromArray(".resultado", dezenas);
+
+    // Atualiza as variáveis temporárias usadas pelo "Salvar config"
+    concursoTemporario = Number(concurso);
+    premiacoesTemporarias = {
+      sena: sena || "0,00",
+      quina: quina || "0,00",
+      quadra: quadra || "0,00"
+    };
+
+    // Salva direto no Firestore
+    const configRef = doc(db, "config", "global");
+    await setDoc(configRef, {
+      concurso: Number(concurso),
+      resultadoOficial: dezenas,
+      ultimaPremiacao: premiacoesTemporarias,
+      updatedAt: Date.now()
+    }, { merge: true });
+
+    // Atualiza o status visual
+    const statusTxt = document.getElementById("apiStatusTxt");
+    if (statusTxt) {
+      statusTxt.innerHTML = `<span style="color: var(--green); font-weight: bold;">✓ Concurso nº ${concurso} (${data || 'manual'}) lançado!</span>`;
     }
 
-    try {
-        const response = await fetch('/api/salvar-resultado-manual', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ concurso, data, dezenas, sena, quina, quadra })
-        });
-
-        const resultado = await response.json();
-        if (response.ok) {
-            alert('Resultado manual salvo com sucesso!');
-            location.reload(); // Recarrega para atualizar os campos na tela
-        } else {
-            alert('Erro ao salvar: ' + resultado.erro);
-        }
-    } catch (error) {
-        console.error('Erro na requisição:', error);
-        alert('Erro de conexão ao tentar salvar o resultado.');
-    }
+    alert('Resultado manual salvo com sucesso! Agora pode processar.');
+  } catch (error) {
+    console.error('Erro ao salvar resultado manual:', error);
+    alert('Erro ao salvar: ' + error.message);
+  }
 });
 
     async function carregarResumoAdmin() {
