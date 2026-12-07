@@ -2008,18 +2008,24 @@ async function buscarResultadoAPILoteria() {
   const ehMultiploDe3 = (n) => Number(n) % 3 === 0;
 
   const formatarMoedaLocal = (valor) => {
-    return "R$ " + Number(valor || 0).toLocaleString("pt-BR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  };
-
-  const renderizarResultado = (numeroConcurso, dataConcurso, dezenas, premiacoes, estimativa) => {
-    const elementoInfo = document.getElementById("infoConcurso");
-    if (elementoInfo) {
-      elementoInfo.textContent = `Concurso ${numeroConcurso}${dataConcurso ? " - " + dataConcurso : ""}`;
-    }
-
+  if (valor == null || valor === "") return "R$ 0,00";
+  
+  let num;
+  if (typeof valor === "number") {
+    num = valor;
+  } else {
+    // Remove pontos de milhar e troca vírgula por ponto
+    const limpo = String(valor).replace(/\./g, "").replace(",", ".");
+    num = parseFloat(limpo);
+  }
+  
+  if (isNaN(num)) return "R$ 0,00";
+  
+  return "R$ " + num.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+};
     const containerBolas = document.getElementById("numerosSorteioReal");
     if (containerBolas && Array.isArray(dezenas) && dezenas.length === 6) {
       containerBolas.innerHTML = "";
@@ -2091,7 +2097,6 @@ async function buscarResultadoAPILoteria() {
   } else {
     console.error("Nenhum resultado disponível.");
   }
-}
 
 // Dispara ao carregar
 if (document.readyState === "loading") {
