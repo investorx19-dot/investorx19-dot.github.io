@@ -1996,121 +1996,138 @@ function ehMultiploDe3(num) {
 }
 
 async function buscarResultadoAPILoteria() {
-  try {
-    // 🧮 FUNÇÕES MATEMÁTICAS EMBUTIDAS (Evita quebras de escopo em scripts do tipo module)
-    const ehFibonacci = (n) => [1, 2, 3, 5, 8, 13, 21, 34, 55].includes(Number(n));
-    const ehPrimo = (n) => {
-      const num = Number(n);
-      if (num < 2) return false;
-      for (let i = 2; i <= Math.sqrt(num); i++) {
-        if (num % i === 0) return false;
-      }
-      return true;
-    };
-    const ehMultiploDe3 = (n) => Number(n) % 3 === 0;
-
-    const formatarMoedaLocal = (valor) => {
-      return "R$ " + Number(valor || 0).toLocaleString("pt-BR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    };
-
-    console.log("Iniciando requisição para a API das Loterias...");
-    
-    // 🚀 REQUISIÇÃO DIRETA DA API DA CAIXA
-    const response = await fetch("https://loteriascaixa-api.herokuapp.com/api/megasena/latest");
-    if (!response.ok) throw new Error("Erro ao conectar na API externa");
-    const apiData = await response.json();
-    
-    console.log("Dados recebidos com sucesso da API:", apiData);
-
-    // Salva os números da API na variável global convertendo de String para Number
-    if (apiData.dezenas && Array.isArray(apiData.dezenas)) {
-      resultadoOficial = apiData.dezenas.map(numStr => Number(numStr));
+  // 🧮 FUNÇÕES MATEMÁTICAS
+  const ehFibonacci = (n) => [1, 2, 3, 5, 8, 13, 21, 34, 55].includes(Number(n));
+  const ehPrimo = (n) => {
+    const num = Number(n);
+    if (num < 2) return false;
+    for (let i = 2; i <= Math.sqrt(num); i++) {
+      if (num % i === 0) return false;
     }
+    return true;
+  };
+  const ehMultiploDe3 = (n) => Number(n) % 3 === 0;
 
-    // 1. Número do concurso e cabeçalho
+  const formatarMoedaLocal = (valor) => {
+    return "R$ " + Number(valor || 0).toLocaleString("pt-BR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  };
+
+  const renderizarResultado = (numeroConcurso, dataConcurso, dezenas, premiacoes, estimativa) => {
+    // 1. Cabeçalho
     const elementoInfo = document.getElementById("infoConcurso");
     if (elementoInfo) {
-      // Captura o número e a data (usando fallback || caso a API use nomes diferentes)
-      const numeroConcurso = apiData.concurso || apiData.numero; 
-      const dataConcurso = apiData.data || apiData.dataApuracao;
-      
-      // Atualiza o texto na tela
-      elementoInfo.textContent = `Concurso ${numeroConcurso} - ${dataConcurso}`;
+      elementoInfo.textContent = `Concurso ${numeroConcurso}${dataConcurso ? " - " + dataConcurso : ""}`;
     }
 
-    // 2. Renderização das Dezenas Oficiais Coloridas
+    // 2. Dezenas coloridas
     const containerBolas = document.getElementById("numerosSorteioReal");
-    if (containerBolas && apiData.dezenas && Array.isArray(apiData.dezenas)) {
+    if (containerBolas && Array.isArray(dezenas) && dezenas.length === 6) {
       containerBolas.innerHTML = "";
-      apiData.dezenas.forEach(numStr => {
+      resultadoOficial = dezenas.map(n => Number(n));
+      dezenas.forEach(numStr => {
         const num = Number(numStr);
         const spanBola = document.createElement("span");
         spanBola.className = "numero";
-        
-        // Aplicação das classes CSS com as funções embutidas
         if (ehFibonacci(num)) spanBola.classList.add("fibonacci");
         else if (ehPrimo(num)) spanBola.classList.add("primo");
         else if (ehMultiploDe3(num)) spanBola.classList.add("multiplo3");
-        
         spanBola.textContent = String(num).padStart(2, "0");
         containerBolas.appendChild(spanBola);
       });
     }
 
-    // 3. Renderização dos Prêmios e Ganhadores Reais do Rateio
-    if (apiData.premiacoes && apiData.premiacoes.length >= 3) {
-      // Correção: A API usa "Acertos" com "A" maiúsculo
-      const senaDados = apiData.premiacoes.find(p => p.descricao === "6 Acertos") || apiData.premiacoes[0];
-      const quinaDados = apiData.premiacoes.find(p => p.descricao === "5 Acertos") || apiData.premiacoes[1];
-      const quadraDados = apiData.premiacoes.find(p => p.descricao === "4 Acertos") || apiData.premiacoes[2];
+    // 3. Prêmios e ganhadores
+    if (premiacoes) {
+      let senaDados, quinaDados, quadraDados;
 
-      // Atualização dos valores em tela (Mantido original que já funcionava)
-      if (document.getElementById("premioSena")) document.getElementById("premioSena").textContent = formatarMoedaLocal(senaDados.valorPremio);
-      if (document.getElementById("premioQuina")) document.getElementById("premioQuina").textContent = formatarMoedaLocal(quinaDados.valorPremio);
-      if (document.getElementById("premioQuadra")) document.getElementById("premioQuadra").textContent = formatarMoedaLocal(quadraDados.valorPremio);
+      if (Array.isArray(premiacoes)) {
+        senaDados = premiacoes.find(p => p.descricao === "6 Acertos") || premiacoes[0];
+        quinaDados = premiacoes.find(p => p.descricao === "5 Acertos") || premiacoes[1];
+        quadraDados = premiacoes.find(p => p.descricao === "4 Acertos") || premiacoes[2];
+      } else {
+        // Formato salvo no admin (objeto)
+        senaDados = { valorPremio: premiacoes.sena, ganhadores: 0 };
+        quinaDados = { valorPremio: premiacoes.quina, ganhadores: 0 };
+        quadraDados = { valorPremio: premiacoes.quadra, ganhadores: 0 };
+      }
 
-      // Quantidade de Ganhadores Corretos vindos da API
-      // Correção: Trocado .numeroDeGanhadores por .ganhadores
-      if (document.getElementById("senaGanhadores")) {
-        const gSena = senaDados.ganhadores ?? 0;
-        document.getElementById("senaGanhadores").textContent = gSena + (gSena === 1 ? " ganhador" : " ganhadores");
+      if (document.getElementById("premioSena") && senaDados) 
+        document.getElementById("premioSena").textContent = formatarMoedaLocal(senaDados.valorPremio);
+      if (document.getElementById("premioQuina") && quinaDados) 
+        document.getElementById("premioQuina").textContent = formatarMoedaLocal(quinaDados.valorPremio);
+      if (document.getElementById("premioQuadra") && quadraDados) 
+        document.getElementById("premioQuadra").textContent = formatarMoedaLocal(quadraDados.valorPremio);
+
+      if (document.getElementById("senaGanhadores") && senaDados) {
+        const g = senaDados.ganhadores ?? 0;
+        document.getElementById("senaGanhadores").textContent = g + (g === 1 ? " ganhador" : " ganhadores");
       }
-      if (document.getElementById("quinaGanhadores")) {
-        const gQuina = quinaDados.ganhadores ?? 0;
-        document.getElementById("quinaGanhadores").textContent = gQuina + (gQuina === 1 ? " ganhador" : " ganhadores");
+      if (document.getElementById("quinaGanhadores") && quinaDados) {
+        const g = quinaDados.ganhadores ?? 0;
+        document.getElementById("quinaGanhadores").textContent = g + (g === 1 ? " ganhador" : " ganhadores");
       }
-      if (document.getElementById("quadraGanhadores")) {
-        const gQuadra = quadraDados.ganhadores ?? 0;
-        document.getElementById("quadraGanhadores").textContent = gQuadra + (gQuadra === 1 ? " ganhador" : " ganhadores");
+      if (document.getElementById("quadraGanhadores") && quadraDados) {
+        const g = quadraDados.ganhadores ?? 0;
+        document.getElementById("quadraGanhadores").textContent = g + (g === 1 ? " ganhador" : " ganhadores");
       }
     }
 
-    // 4. Renderização da Estimativa do Próximo Sorteio
-    const elEstimativa = document.getElementById("estimativaProximo") || document.getElementById("estimativaPremio"); 
-    if (elEstimativa && apiData.valorEstimadoProximoConcurso) {
-      elEstimativa.textContent = formatarMoedaLocal(apiData.valorEstimadoProximoConcurso);
+    // 4. Estimativa
+    const elEstimativa = document.getElementById("estimativaProximo") || document.getElementById("estimativaPremio");
+    if (elEstimativa && estimativa) {
+      elEstimativa.textContent = formatarMoedaLocal(estimativa);
     }
+  };
+
+  try {
+    console.log("Iniciando requisição para a API das Loterias...");
+    const response = await fetch("https://loteriascaixa-api.herokuapp.com/api/megasena/latest");
+    if (!response.ok) throw new Error("Erro ao conectar na API externa");
+
+    const apiData = await response.json();
+    console.log("Dados recebidos com sucesso da API:", apiData);
+
+    renderizarResultado(
+      apiData.concurso || apiData.numero,
+      apiData.data || apiData.dataApuracao,
+      apiData.dezenas,
+      apiData.premiacoes,
+      apiData.valorEstimadoProximoConcurso
+    );
 
   } catch (err) {
-    console.error("Erro interno ao processar dados da API:", err);
+    console.warn("API externa falhou. Usando resultado salvo no painel admin...", err);
+
+    try {
+      const configRef = doc(db, "config", "global");
+      const snap = await getDoc(configRef);
+
+      if (snap.exists()) {
+        const dados = snap.data();
+        const dezenas = dados.resultadoOficial || [];
+        const concurso = dados.concurso || "—";
+
+        if (Array.isArray(dezenas) && dezenas.length === 6) {
+          renderizarResultado(
+            concurso,
+            null,
+            dezenas,
+            dados.ultimaPremiacao || null,
+            dados.valorEstimadoProximo || null
+          );
+          console.log("✅ Resultado carregado do Firestore (admin).");
+          return;
+        }
+      }
+      console.error("Nenhum resultado válido encontrado no Firestore.");
+    } catch (fbErr) {
+      console.error("Erro ao carregar fallback do Firestore:", fbErr);
+    }
   }
 }
-
-// 🚀 DISPARADOR GARANTIDO
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => setTimeout(buscarResultadoAPILoteria, 400));
-} else {
-  setTimeout(buscarResultadoAPILoteria, 400);
-}
-// 🚀 GATILHO DE INICIALIZAÇÃO DEFINITIVO
-  window.addEventListener("DOMContentLoaded", () => {
-    // Roda imediatamente ao carregar a página
-    buscarResultadoAPILoteria();
-  });
-
   // 🎯 VERIFICAÇÃO DE LOGIN AUTOMÁTICO (COLE ESTE BLOCO AQUI):
   const pwausuarioLogado = localStorage.getItem('mark6_logado');
   if (pwausuarioLogado === 'true') {
