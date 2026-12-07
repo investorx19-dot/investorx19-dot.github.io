@@ -2023,7 +2023,9 @@ async function buscarResultadoAPILoteria() {
     const containerBolas = document.getElementById("numerosSorteioReal");
     if (containerBolas && Array.isArray(dezenas) && dezenas.length === 6) {
       containerBolas.innerHTML = "";
-      resultadoOficial = dezenas.map(n => Number(n));
+      if (typeof resultadoOficial !== "undefined") {
+        resultadoOficial = dezenas.map(n => Number(n));
+      }
       dezenas.forEach(numStr => {
         const num = Number(numStr);
         const spanBola = document.createElement("span");
@@ -2038,7 +2040,6 @@ async function buscarResultadoAPILoteria() {
 
     if (premiacoes) {
       let senaDados, quinaDados, quadraDados;
-
       if (Array.isArray(premiacoes)) {
         senaDados = premiacoes.find(p => p.descricao === "6 Acertos") || premiacoes[0];
         quinaDados = premiacoes.find(p => p.descricao === "5 Acertos") || premiacoes[1];
@@ -2055,84 +2056,48 @@ async function buscarResultadoAPILoteria() {
         document.getElementById("premioQuina").textContent = formatarMoedaLocal(quinaDados.valorPremio);
       if (document.getElementById("premioQuadra") && quadraDados)
         document.getElementById("premioQuadra").textContent = formatarMoedaLocal(quadraDados.valorPremio);
-
-      if (document.getElementById("senaGanhadores") && senaDados) {
-        const g = senaDados.ganhadores ?? 0;
-        document.getElementById("senaGanhadores").textContent = g + (g === 1 ? " ganhador" : " ganhadores");
-      }
-      if (document.getElementById("quinaGanhadores") && quinaDados) {
-        const g = quinaDados.ganhadores ?? 0;
-        document.getElementById("quinaGanhadores").textContent = g + (g === 1 ? " ganhador" : " ganhadores");
-      }
-      if (document.getElementById("quadraGanhadores") && quadraDados) {
-        const g = quadraDados.ganhadores ?? 0;
-        document.getElementById("quadraGanhadores").textContent = g + (g === 1 ? " ganhador" : " ganhadores");
-      }
-    }
-
-    const elEstimativa = document.getElementById("estimativaProximo") || document.getElementById("estimativaPremio");
-    if (elEstimativa && estimativa) {
-      elEstimativa.textContent = formatarMoedaLocal(estimativa);
     }
   };
 
-  // 1. Tenta buscar do Firestore (admin) primeiro
   let dadosAdmin = null;
   try {
     const configRef = doc(db, "config", "global");
     const snap = await getDoc(configRef);
-    if (snap.exists()) {
-      dadosAdmin = snap.data();
-    }
+    if (snap.exists()) dadosAdmin = snap.data();
   } catch (e) {
     console.warn("Não foi possível ler o config do admin:", e);
   }
 
-  // 2. Tenta a API externa
   let apiData = null;
   try {
     const response = await fetch("https://loteriascaixa-api.herokuapp.com/api/megasena/latest");
-    if (response.ok) {
-      apiData = await response.json();
-    }
+    if (response.ok) apiData = await response.json();
   } catch (e) {
     console.warn("API externa falhou:", e);
   }
 
-  // 3. Decide qual usar (prioriza o admin se for mais recente)
   const concursoAdmin = dadosAdmin?.concurso ? Number(dadosAdmin.concurso) : 0;
   const concursoApi = apiData?.concurso ? Number(apiData.concurso) : 0;
 
   if (concursoAdmin > concursoApi && dadosAdmin?.resultadoOficial?.length === 6) {
-    console.log(`Usando resultado do ADMIN (concurso ${concursoAdmin}) — mais recente que a API (${concursoApi})`);
-    renderizarResultado(
-      concursoAdmin,
-      null,
-      dadosAdmin.resultadoOficial,
-      dadosAdmin.ultimaPremiacao || null,
-      dadosAdmin.valorEstimadoProximo || null
-    );
+    console.log(`Usando ADMIN (${concursoAdmin})`);
+    renderizarResultado(concursoAdmin, null, dadosAdmin.resultadoOficial, dadosAdmin.ultimaPremiacao, dadosAdmin.valorEstimadoProximo);
   } else if (apiData) {
-    console.log(`Usando resultado da API (concurso ${concursoApi})`);
-    renderizarResultado(
-      apiData.concurso || apiData.numero,
-      apiData.data || apiData.dataApuracao,
-      apiData.dezenas,
-      apiData.premiacoes,
-      apiData.valorEstimadoProximoConcurso
-    );
+    console.log(`Usando API (${concursoApi})`);
+    renderizarResultado(apiData.concurso || apiData.numero, apiData.data || apiData.dataApuracao, apiData.dezenas, apiData.premiacoes, apiData.valorEstimadoProximoConcurso);
   } else if (dadosAdmin?.resultadoOficial?.length === 6) {
-    console.log("API falhou. Usando resultado do ADMIN.");
-    renderizarResultado(
-      concursoAdmin,
-      null,
-      dadosAdmin.resultadoOficial,
-      dadosAdmin.ultimaPremiacao || null,
-      dadosAdmin.valorEstimadoProximo || null
-    );
+    console.log("Usando ADMIN (API falhou)");
+    renderizarResultado(concursoAdmin, null, dadosAdmin.resultadoOficial, dadosAdmin.ultimaPremiacao, dadosAdmin.valorEstimadoProximo);
   } else {
-    console.error("Nenhum resultado disponível (API e admin falharam).");
+    console.error("Nenhum resultado disponível.");
   }
+}
+
+// Dispara ao carregar
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => setTimeout(buscarResultadoAPILoteria, 500));
+} else {
+  setTimeout(buscarResultadoAPILoteria, 500);
 }
 
     // Função para verificar se a URL tem uma indicação
