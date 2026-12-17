@@ -157,10 +157,14 @@
           <div class="value warning" id="stat-churn">0%</div>
         </div>
         <div class="card">
-          <h3>Meta x Realizado</h3>
-          <div class="value" id="stat-meta">0 / 10</div>
-        </div>
-      </div>
+    <h3>Meta x Realizado</h3>
+    <div class="value" id="stat-meta">0 / 10</div>
+  </div>
+  <div class="card">
+    <h3>Acessos na Página Principal</h3>
+    <div class="value" id="stat-acessos-pagina">0</div>
+  </div>
+</div>
 
       <div class="kanban-container">
         <div class="kanban-column" id="col-recebido" ondrop="drop(event)" ondragover="allowDrop(event)">
@@ -630,6 +634,21 @@
         alert("Erro ao guardar o lead.");
       }
     };
-  </script>
+
+  // Executa ao carregar a página
+  contarAcesso();
+
+  function carregarAcessosPagina() {
+  db.collection("estatisticas").doc("acessos_pagina")
+    .onSnapshot((doc) => {
+      const total = doc.exists ? (doc.data().total || 0) : 0;
+      const el = document.getElementById("stat-acessos-pagina");
+      if (el) el.textContent = total.toLocaleString("pt-BR");
+    }, (error) => {
+      console.error("Erro ao carregar acessos:", error);
+    });
+}
+
+</script>
 </body>
 </html>

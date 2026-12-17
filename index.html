@@ -2288,6 +2288,81 @@ if (formRegisto) {
 
 <!-- Importação do Mapa de Calor -->
 <script type="module" src="estatisticas.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, doc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+  // Use a sua configuração do Firebase (a mesma que já está no site)
+  const firebaseConfig = {
+    // ... cole aqui a config do seu projeto
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function contarAcesso() {
+    // Evita contar várias vezes na mesma sessão (opcional, mas recomendado)
+    if (sessionStorage.getItem("acessoContado")) return;
+    sessionStorage.setItem("acessoContado", "1");
+
+    const ref = doc(db, "estatisticas", "acessos_pagina");
+
+    try {
+      await updateDoc(ref, {
+        total: increment(1),
+        ultimaAtualizacao: new Date()
+      });
+    } catch (error) {
+      // Se o documento ainda não existir, cria ele
+      await setDoc(ref, {
+        total: 1,
+        ultimaAtualizacao: new Date()
+      });
+    }
+  }
+
+  // Executa ao carregar a página
+  contarAcesso();
+
+</script>
+<!-- ===== CONTADOR DE ACESSOS ===== -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyA9ccyTSDoWiqrwnq9K7nAEjeOHZahKIu0",
+    authDomain: "painel-megasena.firebaseapp.com",
+    projectId: "painel-megasena",
+    storageBucket: "painel-megasena.firebasestorage.app",
+    messagingSenderId: "924943702876",
+    appId: "1:924943702876:web:77929086c5addb13b37f99"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+
+  const db = firebase.firestore();
+
+  function contarAcesso() {
+    if (sessionStorage.getItem("acessoContado")) return;
+    sessionStorage.setItem("acessoContado", "1");
+
+    const ref = db.collection("estatisticas").doc("acessos_pagina");
+
+    ref.update({
+      total: firebase.firestore.FieldValue.increment(1),
+      ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {
+      ref.set({
+        total: 1,
+        ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+  }
+
+  contarAcesso();
+</script>
 </body>
 </html>
