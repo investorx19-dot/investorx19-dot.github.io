@@ -2299,33 +2299,9 @@ if (formRegisto) {
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-
-  async function contarAcesso() {
-    // Evita contar várias vezes na mesma sessão (opcional, mas recomendado)
-    if (sessionStorage.getItem("acessoContado")) return;
-    sessionStorage.setItem("acessoContado", "1");
-
-    const ref = doc(db, "estatisticas", "acessos_pagina");
-
-    try {
-      await updateDoc(ref, {
-        total: increment(1),
-        ultimaAtualizacao: new Date()
-      });
-    } catch (error) {
-      // Se o documento ainda não existir, cria ele
-      await setDoc(ref, {
-        total: 1,
-        ultimaAtualizacao: new Date()
-      });
-    }
-  }
-
-  // Executa ao carregar a página
-  contarAcesso();
-
 </script>
-<!-- ===== CONTADOR DE ACESSOS ===== -->
+
+  <!-- ===== CONTADOR DE ACESSOS ===== -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
@@ -2351,8 +2327,7 @@ if (formRegisto) {
     ref.update({
       total: firebase.firestore.FieldValue.increment(1),
       ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch((err) => {
-      console.log("Documento não existia, criando...", err);
+    }).catch(() => {
       ref.set({
         total: 1,
         ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
@@ -2360,7 +2335,6 @@ if (formRegisto) {
     });
   }
 
-  // Conta ao carregar
   contarAcesso();
 </script>
 </body>
