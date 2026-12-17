@@ -2302,26 +2302,15 @@ if (formRegisto) {
 </script>
 
   <!-- ===== CONTADOR DE ACESSOS ===== -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyA9ccyTSDoWiqrwnq9K7nAEjeOHZahKIu0",
-    authDomain: "painel-megasena.firebaseapp.com",
-    projectId: "painel-megasena",
-    storageBucket: "painel-megasena.firebasestorage.app",
-    messagingSenderId: "924943702876",
-    appId: "1:924943702876:web:77929086c5addb13b37f99"
-  };
-
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
-
-  const db = firebase.firestore();
-
   function contarAcesso() {
+    // Espera o Firebase já inicializado pela página
+    if (typeof firebase === "undefined" || !firebase.apps.length) {
+      console.log("Firebase ainda não inicializado");
+      return;
+    }
+
+    const db = firebase.firestore();
     const ref = db.collection("estatisticas").doc("acessos_pagina");
 
     ref.update({
@@ -2335,7 +2324,8 @@ if (formRegisto) {
     });
   }
 
-  contarAcesso();
+  // Roda depois que a página carregar
+  window.addEventListener("load", contarAcesso);
 </script>
 </body>
 </html>
