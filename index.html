@@ -2304,9 +2304,9 @@ if (formRegisto) {
   <!-- ===== CONTADOR DE ACESSOS ===== -->
 <script>
   function contarAcesso() {
-    // Espera o Firebase já inicializado pela página
-    if (typeof firebase === "undefined" || !firebase.apps.length) {
-      console.log("Firebase ainda não inicializado");
+    if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
+      console.log("Firebase ainda não pronto, tentando de novo...");
+      setTimeout(contarAcesso, 1000); // tenta de novo em 1 segundo
       return;
     }
 
@@ -2322,10 +2322,14 @@ if (formRegisto) {
         ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
       });
     });
+
+    console.log("Acesso contado com sucesso!");
   }
 
-  // Roda depois que a página carregar
-  window.addEventListener("load", contarAcesso);
+  // Espera a página carregar completamente e tenta
+  window.addEventListener("load", () => {
+    setTimeout(contarAcesso, 1500);
+  });
 </script>
 </body>
 </html>
