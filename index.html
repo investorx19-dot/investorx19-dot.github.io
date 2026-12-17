@@ -2346,17 +2346,13 @@ if (formRegisto) {
   const db = firebase.firestore();
 
   function contarAcesso() {
-    // Remova as duas linhas abaixo se quiser contar cada F5 (para teste)
-    if (sessionStorage.getItem("acessoContado")) return;
-    sessionStorage.setItem("acessoContado", "1");
-
     const ref = db.collection("estatisticas").doc("acessos_pagina");
 
     ref.update({
       total: firebase.firestore.FieldValue.increment(1),
       ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
     }).catch((err) => {
-      console.log("Criando documento de acessos...", err);
+      console.log("Documento não existia, criando...", err);
       ref.set({
         total: 1,
         ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
@@ -2364,6 +2360,7 @@ if (formRegisto) {
     });
   }
 
+  // Conta ao carregar
   contarAcesso();
 </script>
 </body>
