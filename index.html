@@ -2302,34 +2302,42 @@ if (formRegisto) {
 </script>
 
   <!-- ===== CONTADOR DE ACESSOS ===== -->
-<script>
-  function contarAcesso() {
-    if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
-      console.log("Firebase ainda não pronto, tentando de novo...");
-      setTimeout(contarAcesso, 1000); // tenta de novo em 1 segundo
-      return;
-    }
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, doc, updateDoc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const db = firebase.firestore();
-    const ref = db.collection("estatisticas").doc("acessos_pagina");
+  const firebaseConfig = {
+    apiKey: "AIzaSyA9ccyTSDoWiqrwnq9K7nAEjeOHZahKIu0",
+    authDomain: "painel-megasena.firebaseapp.com",
+    projectId: "painel-megasena",
+    storageBucket: "painel-megasena.firebasestorage.app",
+    messagingSenderId: "924943702876",
+    appId: "1:924943702876:web:77929086c5addb13b37f99"
+  };
 
-    ref.update({
-      total: firebase.firestore.FieldValue.increment(1),
-      ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(() => {
-      ref.set({
-        total: 1,
-        ultimaAtualizacao: firebase.firestore.FieldValue.serverTimestamp()
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function contarAcesso() {
+    const ref = doc(db, "estatisticas", "acessos_pagina");
+
+    try {
+      await updateDoc(ref, {
+        total: increment(1),
+        ultimaAtualizacao: serverTimestamp()
       });
-    });
-
-    console.log("Acesso contado com sucesso!");
+      console.log("Acesso contado!");
+    } catch (error) {
+      // Documento ainda não existe
+      await setDoc(ref, {
+        total: 1,
+        ultimaAtualizacao: serverTimestamp()
+      });
+      console.log("Documento criado e acesso contado!");
+    }
   }
 
-  // Espera a página carregar completamente e tenta
-  window.addEventListener("load", () => {
-    setTimeout(contarAcesso, 1500);
-  });
+  contarAcesso();
 </script>
 </body>
 </html>
