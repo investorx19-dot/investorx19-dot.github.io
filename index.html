@@ -2092,30 +2092,6 @@ if (document.readyState === "loading") {
     console.warn("Não foi possível ler o config do admin:", e);
   }
 
-  let apiData = null;
-  try {
-    const response = await fetch("https://loteriascaixa-api.herokuapp.com/api/megasena/latest");
-    if (response.ok) apiData = await response.json();
-  } catch (e) {
-    console.warn("API externa falhou:", e);
-  }
-
-  const concursoAdmin = dadosAdmin?.concurso ? Number(dadosAdmin.concurso) : 0;
-  const concursoApi = apiData?.concurso ? Number(apiData.concurso) : 0;
-
-  if (concursoAdmin > concursoApi && dadosAdmin?.resultadoOficial?.length === 6) {
-    console.log(`Usando ADMIN (${concursoAdmin})`);
-    renderizarResultado(concursoAdmin, null, dadosAdmin.resultadoOficial, dadosAdmin.ultimaPremiacao, dadosAdmin.valorEstimadoProximo);
-  } else if (apiData) {
-    console.log(`Usando API (${concursoApi})`);
-    renderizarResultado(apiData.concurso || apiData.numero, apiData.data || apiData.dataApuracao, apiData.dezenas, apiData.premiacoes, apiData.valorEstimadoProximoConcurso);
-  } else if (dadosAdmin?.resultadoOficial?.length === 6) {
-    console.log("Usando ADMIN (API falhou)");
-    renderizarResultado(concursoAdmin, null, dadosAdmin.resultadoOficial, dadosAdmin.ultimaPremiacao, dadosAdmin.valorEstimadoProximo);
-  } else {
-    console.error("Nenhum resultado disponível.");
-  }
-
 // Dispara ao carregar
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => setTimeout(buscarResultadoAPILoteria, 500));
