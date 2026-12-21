@@ -2288,18 +2288,6 @@ if (formRegisto) {
 
 <!-- Importação do Mapa de Calor -->
 <script type="module" src="estatisticas.js"></script>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getFirestore, doc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-  // Use a sua configuração do Firebase (a mesma que já está no site)
-  const firebaseConfig = {
-    // ... cole aqui a config do seu projeto
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-</script>
 
   <!-- ===== CONTADOR DE ACESSOS ===== -->
 <script type="module">
