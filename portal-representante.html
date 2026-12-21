@@ -321,6 +321,7 @@
         if (loading) loading.style.display = "none";
         if (dashboard) dashboard.style.display = "block";
         carregarLeadsDoKanban(email);
+        carregarAcessosPagina();
       } else {
         if (loading) loading.innerHTML = "Você precisa estar logado. Redirecionando...";
         setTimeout(() => window.location.href = "https://mark6.com.br", 1500);
