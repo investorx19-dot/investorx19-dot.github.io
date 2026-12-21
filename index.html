@@ -2303,7 +2303,7 @@ if (formRegisto) {
 
   <!-- ===== CONTADOR DE ACESSOS ===== -->
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getFirestore, doc, updateDoc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -2315,7 +2315,14 @@ if (formRegisto) {
     appId: "1:924943702876:web:77929086c5addb13b37f99"
   };
 
-  const app = initializeApp(firebaseConfig);
+  // Evita erro de app duplicado
+  let app;
+  if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+  } else {
+    app = getApp();
+  }
+
   const db = getFirestore(app);
 
   async function contarAcesso() {
@@ -2328,12 +2335,16 @@ if (formRegisto) {
       });
       console.log("Acesso contado!");
     } catch (error) {
-      // Documento ainda não existe
-      await setDoc(ref, {
-        total: 1,
-        ultimaAtualizacao: serverTimestamp()
-      });
-      console.log("Documento criado e acesso contado!");
+      // Se o documento ainda não existir, cria
+      try {
+        await setDoc(ref, {
+          total: 1,
+          ultimaAtualizacao: serverTimestamp()
+        });
+        console.log("Documento criado e acesso contado!");
+      } catch (e) {
+        console.error("Erro ao contar acesso:", e);
+      }
     }
   }
 
